@@ -13,7 +13,7 @@ export const traverse = (data: any, ...keys: string[]) => {
             res.push(
                 ...Object.keys(data)
                     .map((k) => again(data[k], key))
-                    .flat()
+                    .flat(),
             );
         }
 

@@ -1,10 +1,4 @@
-import {
-    AlbumBasic,
-    ArtistBasic,
-    SongDetailed,
-    SongFull,
-    ThumbnailFull,
-} from "../types";
+import { AlbumBasic, ArtistBasic, SongDetailed, SongFull, ThumbnailFull } from "../types";
 import checkType from "../utils/checkType";
 import { isAlbum, isArtist, isDuration, isTitle } from "../utils/filters";
 import { traverseList, traverseString } from "../utils/traverse";
@@ -21,20 +15,12 @@ export default class SongParser {
                     name: traverseString(data, "author"),
                     artistId: traverseString(data, "videoDetails", "channelId"),
                 },
-                duration: +traverseString(
-                    data,
-                    "videoDetails",
-                    "lengthSeconds"
-                ),
+                duration: +traverseString(data, "videoDetails", "lengthSeconds"),
                 thumbnails: traverseList(data, "videoDetails", "thumbnails"),
                 formats: traverseList(data, "streamingData", "formats"),
-                adaptiveFormats: traverseList(
-                    data,
-                    "streamingData",
-                    "adaptiveFormats"
-                ),
+                adaptiveFormats: traverseList(data, "streamingData", "adaptiveFormats"),
             },
-            SongFull
+            SongFull,
         );
     }
 
@@ -65,14 +51,11 @@ export default class SongParser {
                 duration: Parser.parseDuration(duration?.text),
                 thumbnails: traverseList(item, "thumbnails"),
             },
-            SongDetailed
+            SongDetailed,
         );
     }
 
-    public static parseArtistSong(
-        item: any,
-        artistBasic: ArtistBasic
-    ): SongDetailed {
+    public static parseArtistSong(item: any, artistBasic: ArtistBasic): SongDetailed {
         const columns = traverseList(item, "flexColumns", "runs").flat();
 
         const title = columns.find(isTitle);
@@ -94,14 +77,11 @@ export default class SongParser {
                 duration: Parser.parseDuration(duration?.text),
                 thumbnails: traverseList(item, "thumbnails"),
             },
-            SongDetailed
+            SongDetailed,
         );
     }
 
-    public static parseArtistTopSong(
-        item: any,
-        artistBasic: ArtistBasic
-    ): SongDetailed {
+    public static parseArtistTopSong(item: any, artistBasic: ArtistBasic): SongDetailed {
         const columns = traverseList(item, "flexColumns", "runs").flat();
 
         const title = columns.find(isTitle);
@@ -120,20 +100,13 @@ export default class SongParser {
                 duration: null,
                 thumbnails: traverseList(item, "thumbnails"),
             },
-            SongDetailed
+            SongDetailed,
         );
     }
 
-    public static parseAlbumSong(
-        item: any,
-        artistBasic: ArtistBasic,
-        albumBasic: AlbumBasic,
-        thumbnails: ThumbnailFull[]
-    ): SongDetailed {
+    public static parseAlbumSong(item: any, artistBasic: ArtistBasic, albumBasic: AlbumBasic, thumbnails: ThumbnailFull[]): SongDetailed {
         const title = traverseList(item, "flexColumns", "runs").find(isTitle);
-        const duration = traverseList(item, "fixedColumns", "runs").find(
-            isDuration
-        );
+        const duration = traverseList(item, "fixedColumns", "runs").find(isDuration);
 
         return checkType(
             {
@@ -145,7 +118,7 @@ export default class SongParser {
                 duration: Parser.parseDuration(duration?.text),
                 thumbnails,
             },
-            SongDetailed
+            SongDetailed,
         );
     }
 

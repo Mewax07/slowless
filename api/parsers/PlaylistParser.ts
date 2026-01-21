@@ -16,15 +16,10 @@ export default class PlaylistParser {
                     name: traverseString(artist, "text"),
                     artistId: traverseString(artist, "browseId") || null,
                 },
-                videoCount:
-                    +traverseList(data, "tabs", "secondSubtitle", "text")
-                        .at(2)
-                        .split(" ")
-                        .at(0)
-                        .replaceAll(",", "") ?? null,
+                videoCount: +traverseList(data, "tabs", "secondSubtitle", "text").at(2).split(" ").at(0).replaceAll(",", "") ?? null,
                 thumbnails: traverseList(data, "tabs", "thumbnails"),
             },
-            PlaylistFull
+            PlaylistFull,
         );
     }
 
@@ -46,27 +41,20 @@ export default class PlaylistParser {
                 },
                 thumbnails: traverseList(item, "thumbnails"),
             },
-            PlaylistDetailed
+            PlaylistDetailed,
         );
     }
 
-    public static parseArtistFeaturedOn(
-        item: any,
-        artistBasic: ArtistBasic
-    ): PlaylistDetailed {
+    public static parseArtistFeaturedOn(item: any, artistBasic: ArtistBasic): PlaylistDetailed {
         return checkType(
             {
                 type: "PLAYLIST",
-                playlistId: traverseString(
-                    item,
-                    "navigationEndpoint",
-                    "browseId"
-                ),
+                playlistId: traverseString(item, "navigationEndpoint", "browseId"),
                 name: traverseString(item, "runs", "text"),
                 artist: artistBasic,
                 thumbnails: traverseList(item, "thumbnails"),
             },
-            PlaylistDetailed
+            PlaylistDetailed,
         );
     }
 
@@ -76,11 +64,7 @@ export default class PlaylistParser {
         return checkType(
             {
                 type: "PLAYLIST",
-                playlistId: traverseString(
-                    item,
-                    "navigationEndpoint",
-                    "playlistId"
-                ),
+                playlistId: traverseString(item, "navigationEndpoint", "playlistId"),
                 name: traverseString(item, "runs", "text"),
                 artist: {
                     name: traverseString(artist, "text"),
@@ -88,7 +72,7 @@ export default class PlaylistParser {
                 },
                 thumbnails: traverseList(item, "thumbnails"),
             },
-            PlaylistDetailed
+            PlaylistDetailed,
         );
     }
 }

@@ -37,19 +37,8 @@ export default class Parser {
     }
 
     public static parseHomeSection(data: any): HomeSection {
-        const pageType = traverseString(
-            data,
-            "contents",
-            "title",
-            "browseEndpoint",
-            "pageType"
-        );
-        const playlistId = traverseString(
-            data,
-            "navigationEndpoint",
-            "watchPlaylistEndpoint",
-            "playlistId"
-        );
+        const pageType = traverseString(data, "contents", "title", "browseEndpoint", "pageType");
+        const playlistId = traverseString(data, "navigationEndpoint", "watchPlaylistEndpoint", "playlistId");
 
         return checkType(
             {
@@ -71,7 +60,7 @@ export default class Parser {
                     }
                 }),
             },
-            HomeSection
+            HomeSection,
         );
     }
 }

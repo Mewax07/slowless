@@ -39,8 +39,7 @@ export default class YouTube_Music {
         this.client = axios.create({
             baseURL: "https://music.youtube.com/",
             headers: {
-                "User-Agent":
-                    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_4) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/81.0.4044.129 Safari/537.36",
+                "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_4) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/81.0.4044.129 Safari/537.36",
                 "Accept-Language": "en-US,en;q=0.5",
             },
             withCredentials: true,
@@ -48,9 +47,7 @@ export default class YouTube_Music {
 
         this.client.interceptors.request.use((req) => {
             if (req.baseURL) {
-                const cookieString = this.cookieJar.getCookieStringSync(
-                    req.baseURL
-                );
+                const cookieString = this.cookieJar.getCookieStringSync(req.baseURL);
                 if (cookieString) {
                     req.headers["cookie"] = cookieString;
                 }
@@ -65,10 +62,7 @@ export default class YouTube_Music {
                 for (const cookieString of cookieStrings) {
                     const cookie = Cookie.parse(cookieString);
                     if (cookie) {
-                        this.cookieJar.setCookieSync(
-                            cookie,
-                            res.config.baseURL
-                        );
+                        this.cookieJar.setCookieSync(cookie, res.config.baseURL);
                     }
                 }
             }
@@ -85,10 +79,7 @@ export default class YouTube_Music {
                 const cookie = Cookie.parse(`${cookieString}`);
                 if (!cookie) return;
 
-                this.cookieJar.setCookieSync(
-                    cookie,
-                    "https://www.youtube.com/"
-                );
+                this.cookieJar.setCookieSync(cookie, "https://www.youtube.com/");
             }
         }
 
@@ -121,15 +112,9 @@ export default class YouTube_Music {
         if (HL) this.config.HL = HL;
     }
 
-    private async constructRequest(
-        endpoint: string,
-        body: Record<string, any> = {},
-        query: Record<string, string> = {}
-    ) {
+    private async constructRequest(endpoint: string, body: Record<string, any> = {}, query: Record<string, string> = {}) {
         if (!this.config) {
-            throw new Error(
-                "API not initialized. Make sure to call the initialize() method first"
-            );
+            throw new Error("API not initialized. Make sure to call the initialize() method first");
         }
 
         const headers: Record<string, any> = {
@@ -142,8 +127,7 @@ export default class YouTube_Music {
             "X-YouTube-Page-CL": this.config.PAGE_CL,
             "X-YouTube-Page-Label": this.config.PAGE_BUILD_LABEL,
             "X-YouTube-Utc-Offset": String(-new Date().getTimezoneOffset()),
-            "X-YouTube-Time-Zone": new Intl.DateTimeFormat().resolvedOptions()
-                .timeZone,
+            "X-YouTube-Time-Zone": new Intl.DateTimeFormat().resolvedOptions().timeZone,
         };
 
         const searchParams = new URLSearchParams({
@@ -153,9 +137,7 @@ export default class YouTube_Music {
         });
 
         const res = await this.client.post(
-            `youtubei/${
-                this.config.INNERTUBE_API_VERSION
-            }/${endpoint}?${searchParams.toString()}`,
+            `youtubei/${this.config.INNERTUBE_API_VERSION}/${endpoint}?${searchParams.toString()}`,
             {
                 context: {
                     capabilities: {},
@@ -167,16 +149,12 @@ export default class YouTube_Music {
                         gl: this.config.GL,
                         hl: this.config.HL,
                         locationInfo: {
-                            locationPermissionAuthorizationStatus:
-                                "LOCATION_PERMISSION_AUTHORIZATION_STATUS_UNSUPPORTED",
+                            locationPermissionAuthorizationStatus: "LOCATION_PERMISSION_AUTHORIZATION_STATUS_UNSUPPORTED",
                         },
                         musicAppInfo: {
-                            musicActivityMasterSwitch:
-                                "MUSIC_ACTIVITY_MASTER_SWITCH_INDETERMINATE",
-                            musicLocationMasterSwitch:
-                                "MUSIC_LOCATION_MASTER_SWITCH_INDETERMINATE",
-                            pwaInstallabilityStatus:
-                                "PWA_INSTALLABILITY_STATUS_UNKNOWN",
+                            musicActivityMasterSwitch: "MUSIC_ACTIVITY_MASTER_SWITCH_INDETERMINATE",
+                            musicLocationMasterSwitch: "MUSIC_LOCATION_MASTER_SWITCH_INDETERMINATE",
+                            pwaInstallabilityStatus: "PWA_INSTALLABILITY_STATUS_UNKNOWN",
                         },
                         utcOffsetMinutes: -new Date().getTimezoneOffset(),
                     },
@@ -206,7 +184,7 @@ export default class YouTube_Music {
             {
                 responseType: "json",
                 headers,
-            }
+            },
         );
 
         return "responseContext" in res.data ? res.data : res;
@@ -217,7 +195,7 @@ export default class YouTube_Music {
             await this.constructRequest("music/get_search_suggestions", {
                 input: query,
             }),
-            "query"
+            "query",
         );
     }
 
@@ -227,9 +205,7 @@ export default class YouTube_Music {
             params: null,
         });
 
-        return traverseList(searchData, "musicResponsiveListItemRenderer")
-            .map(SearchParser.parse)
-            .filter(Boolean) as SearchResult[];
+        return traverseList(searchData, "musicResponsiveListItemRenderer").map(SearchParser.parse).filter(Boolean) as SearchResult[];
     }
 
     public async searchSongs(query: string): Promise<SongDetailed[]> {
@@ -238,9 +214,7 @@ export default class YouTube_Music {
             params: "Eg-KAQwIARAAGAAgACgAMABqChAEEAMQCRAFEAo%3D",
         });
 
-        return traverseList(searchData, "musicResponsiveListItemRenderer").map(
-            SongParser.parseSearchResult
-        );
+        return traverseList(searchData, "musicResponsiveListItemRenderer").map(SongParser.parseSearchResult);
     }
 
     public async searchVideos(query: string): Promise<VideoDetailed[]> {
@@ -249,9 +223,7 @@ export default class YouTube_Music {
             params: "Eg-KAQwIABABGAAgACgAMABqChAEEAMQCRAFEAo%3D",
         });
 
-        return traverseList(searchData, "musicResponsiveListItemRenderer").map(
-            VideoParser.parseSearchResult
-        );
+        return traverseList(searchData, "musicResponsiveListItemRenderer").map(VideoParser.parseSearchResult);
     }
 
     public async searchArtists(query: string): Promise<ArtistDetailed[]> {
@@ -260,9 +232,7 @@ export default class YouTube_Music {
             params: "Eg-KAQwIABAAGAAgASgAMABqChAEEAMQCRAFEAo%3D",
         });
 
-        return traverseList(searchData, "musicResponsiveListItemRenderer").map(
-            ArtistParser.parseSearchResult
-        );
+        return traverseList(searchData, "musicResponsiveListItemRenderer").map(ArtistParser.parseSearchResult);
     }
 
     public async searchAlbums(query: string): Promise<AlbumDetailed[]> {
@@ -271,9 +241,7 @@ export default class YouTube_Music {
             params: "Eg-KAQwIABAAGAEgACgAMABqChAEEAMQCRAFEAo%3D",
         });
 
-        return traverseList(searchData, "musicResponsiveListItemRenderer").map(
-            AlbumParser.parseSearchResult
-        );
+        return traverseList(searchData, "musicResponsiveListItemRenderer").map(AlbumParser.parseSearchResult);
     }
 
     public async searchPlaylists(query: string): Promise<PlaylistDetailed[]> {
@@ -282,14 +250,11 @@ export default class YouTube_Music {
             params: "Eg-KAQwIABAAGAAgACgBMABqChAEEAMQCRAFEAo%3D",
         });
 
-        return traverseList(searchData, "musicResponsiveListItemRenderer").map(
-            PlaylistParser.parseSearchResult
-        );
+        return traverseList(searchData, "musicResponsiveListItemRenderer").map(PlaylistParser.parseSearchResult);
     }
 
     public async getSong(videoId: string): Promise<SongFull> {
-        if (!videoId.match(/^[a-zA-Z0-9-_]{11}$/))
-            throw new Error("Invalid videoId");
+        if (!videoId.match(/^[a-zA-Z0-9-_]{11}$/)) throw new Error("Invalid videoId");
         const data = await this.constructRequest("player", { videoId });
 
         const song = SongParser.parse(data);
@@ -298,8 +263,7 @@ export default class YouTube_Music {
     }
 
     async getUpNexts(videoId: string): Promise<UpNextsDetails[]> {
-        if (!videoId.match(/^[a-zA-Z0-9-_]{11}$/))
-            throw new Error("Invalid videoId");
+        if (!videoId.match(/^[a-zA-Z0-9-_]{11}$/)) throw new Error("Invalid videoId");
 
         const data = await this.constructRequest("next", {
             videoId,
@@ -308,16 +272,13 @@ export default class YouTube_Music {
         });
 
         const tabs =
-            data?.contents?.singleColumnMusicWatchNextResultsRenderer
-                ?.tabbedRenderer?.watchNextTabbedResultsRenderer?.tabs[0]
-                ?.tabRenderer?.content?.musicQueueRenderer?.content
-                ?.playlistPanelRenderer?.contents;
+            data?.contents?.singleColumnMusicWatchNextResultsRenderer?.tabbedRenderer?.watchNextTabbedResultsRenderer?.tabs[0]?.tabRenderer?.content?.musicQueueRenderer?.content?.playlistPanelRenderer
+                ?.contents;
 
         if (!tabs) throw new Error("Invalid response structure");
 
         return tabs.slice(1).map((item: any) => {
-            const { videoId, title, shortBylineText, lengthText, thumbnail } =
-                item.playlistPanelVideoRenderer;
+            const { videoId, title, shortBylineText, lengthText, thumbnail } = item.playlistPanelVideoRenderer;
             return {
                 type: "SONG",
                 videoId,
@@ -330,8 +291,7 @@ export default class YouTube_Music {
     }
 
     public async getVideo(videoId: string): Promise<VideoFull> {
-        if (!videoId.match(/^[a-zA-Z0-9-_]{11}$/))
-            throw new Error("Invalid videoId");
+        if (!videoId.match(/^[a-zA-Z0-9-_]{11}$/)) throw new Error("Invalid videoId");
         const data = await this.constructRequest("player", { videoId });
 
         const video = VideoParser.parse(data);
@@ -340,21 +300,12 @@ export default class YouTube_Music {
     }
 
     public async getLyrics(videoId: string) {
-        if (!videoId.match(/^[a-zA-Z0-9-_]{11}$/))
-            throw new Error("Invalid videoId");
+        if (!videoId.match(/^[a-zA-Z0-9-_]{11}$/)) throw new Error("Invalid videoId");
         const data = await this.constructRequest("next", { videoId });
-        const browseId = traverse(
-            traverseList(data, "tabs", "tabRenderer")[1],
-            "browseId"
-        );
+        const browseId = traverse(traverseList(data, "tabs", "tabRenderer")[1], "browseId");
 
         const lyricsData = await this.constructRequest("browse", { browseId });
-        const lyrics = traverseString(
-            lyricsData,
-            "description",
-            "runs",
-            "text"
-        );
+        const lyrics = traverseString(lyricsData, "description", "runs", "text");
         console.log(lyrics, lyricsData);
 
         return lyrics
@@ -377,12 +328,7 @@ export default class YouTube_Music {
         const artistData = await this.constructRequest("browse", {
             browseId: artistId,
         });
-        const browseToken = traverse(
-            artistData,
-            "musicShelfRenderer",
-            "title",
-            "browseId"
-        );
+        const browseToken = traverse(artistData, "musicShelfRenderer", "title", "browseId");
 
         if (browseToken instanceof Array) return [];
 
@@ -390,20 +336,13 @@ export default class YouTube_Music {
             browseId: browseToken,
         });
         const continueToken = traverse(songsData, "continuation");
-        const moreSongsData = await this.constructRequest(
-            "browse",
-            {},
-            { continuation: continueToken }
-        );
+        const moreSongsData = await this.constructRequest("browse", {}, { continuation: continueToken });
 
-        return [
-            ...traverseList(songsData, "musicResponsiveListItemRenderer"),
-            ...traverseList(moreSongsData, "musicResponsiveListItemRenderer"),
-        ].map((s) =>
+        return [...traverseList(songsData, "musicResponsiveListItemRenderer"), ...traverseList(moreSongsData, "musicResponsiveListItemRenderer")].map((s) =>
             SongParser.parseArtistSong(s, {
                 artistId,
                 name: traverseString(artistData, "header", "title", "text"),
-            })
+            }),
         );
     }
 
@@ -411,15 +350,8 @@ export default class YouTube_Music {
         const artistData = await this.constructRequest("browse", {
             browseId: artistId,
         });
-        const artistAlbumsData = traverseList(
-            artistData,
-            "musicCarouselShelfRenderer"
-        )[0];
-        const browseBody = traverse(
-            artistAlbumsData,
-            "moreContentButton",
-            "browseEndpoint"
-        );
+        const artistAlbumsData = traverseList(artistData, "musicCarouselShelfRenderer")[0];
+        const browseBody = traverse(artistAlbumsData, "moreContentButton", "browseEndpoint");
 
         const albumsData = await this.constructRequest("browse", browseBody);
 
@@ -427,7 +359,7 @@ export default class YouTube_Music {
             AlbumParser.parseArtistAlbum(item, {
                 artistId,
                 name: traverseString(albumsData, "header", "runs", "text"),
-            })
+            }),
         );
     }
 
@@ -448,19 +380,13 @@ export default class YouTube_Music {
         return PlaylistParser.parse(data, playlistId);
     }
 
-    public async getPlaylistVideos(
-        playlistId: string
-    ): Promise<VideoDetailed[]> {
+    public async getPlaylistVideos(playlistId: string): Promise<VideoDetailed[]> {
         if (playlistId.startsWith("PL")) playlistId = "VL" + playlistId;
         const playlistData = await this.constructRequest("browse", {
             browseId: playlistId,
         });
 
-        const songs = traverseList(
-            playlistData,
-            "musicPlaylistShelfRenderer",
-            "musicResponsiveListItemRenderer"
-        );
+        const songs = traverseList(playlistData, "musicPlaylistShelfRenderer", "musicResponsiveListItemRenderer");
         let continuation = traverse(playlistData, "continuation");
         // Sometimes it returns array, dunno why
         if (continuation instanceof Array) {
@@ -468,20 +394,12 @@ export default class YouTube_Music {
         }
 
         while (!(continuation instanceof Array)) {
-            const songsData = await this.constructRequest(
-                "browse",
-                {},
-                { continuation }
-            );
-            songs.push(
-                ...traverseList(songsData, "musicResponsiveListItemRenderer")
-            );
+            const songsData = await this.constructRequest("browse", {}, { continuation });
+            songs.push(...traverseList(songsData, "musicResponsiveListItemRenderer"));
             continuation = traverse(songsData, "continuation");
         }
 
-        return songs
-            .map(VideoParser.parsePlaylistVideo)
-            .filter((video): video is VideoDetailed => video !== undefined);
+        return songs.map(VideoParser.parsePlaylistVideo).filter((video): video is VideoDetailed => video !== undefined);
     }
 
     public async getHomeSections(): Promise<HomeSection[]> {
@@ -492,14 +410,8 @@ export default class YouTube_Music {
         const sections = traverseList(data, "sectionListRenderer", "contents");
         let continuation = traverseString(data, "continuation");
         while (continuation) {
-            const data = await this.constructRequest(
-                "browse",
-                {},
-                { continuation }
-            );
-            sections.push(
-                ...traverseList(data, "sectionListContinuation", "contents")
-            );
+            const data = await this.constructRequest("browse", {}, { continuation });
+            sections.push(...traverseList(data, "sectionListContinuation", "contents"));
             continuation = traverseString(data, "continuation");
         }
 

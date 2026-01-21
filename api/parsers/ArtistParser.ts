@@ -18,48 +18,29 @@ export default class ArtistParser {
                 type: "ARTIST",
                 ...artistBasic,
                 thumbnails: traverseList(data, "header", "thumbnails"),
-                topSongs: traverseList(
-                    data,
-                    "musicShelfRenderer",
-                    "contents"
-                ).map((item) =>
-                    SongParser.parseArtistTopSong(item, artistBasic)
-                ),
+                topSongs: traverseList(data, "musicShelfRenderer", "contents").map((item) => SongParser.parseArtistTopSong(item, artistBasic)),
                 topAlbums:
                     traverseList(data, "musicCarouselShelfRenderer")
                         ?.at(0)
-                        ?.contents.map((item: any) =>
-                            AlbumParser.parseArtistTopAlbum(item, artistBasic)
-                        ) ?? [],
+                        ?.contents.map((item: any) => AlbumParser.parseArtistTopAlbum(item, artistBasic)) ?? [],
                 topSingles:
                     traverseList(data, "musicCarouselShelfRenderer")
                         ?.at(1)
-                        ?.contents.map((item: any) =>
-                            AlbumParser.parseArtistTopAlbum(item, artistBasic)
-                        ) ?? [],
+                        ?.contents.map((item: any) => AlbumParser.parseArtistTopAlbum(item, artistBasic)) ?? [],
                 topVideos:
                     traverseList(data, "musicCarouselShelfRenderer")
                         ?.at(2)
-                        ?.contents.map((item: any) =>
-                            VideoParser.parseArtistTopVideo(item, artistBasic)
-                        ) ?? [],
+                        ?.contents.map((item: any) => VideoParser.parseArtistTopVideo(item, artistBasic)) ?? [],
                 featuredOn:
                     traverseList(data, "musicCarouselShelfRenderer")
                         ?.at(3)
-                        ?.contents.map((item: any) =>
-                            PlaylistParser.parseArtistFeaturedOn(
-                                item,
-                                artistBasic
-                            )
-                        ) ?? [],
+                        ?.contents.map((item: any) => PlaylistParser.parseArtistFeaturedOn(item, artistBasic)) ?? [],
                 similarArtists:
                     traverseList(data, "musicCarouselShelfRenderer")
                         ?.at(4)
-                        ?.contents.map((item: any) =>
-                            this.parseSimilarArtists(item)
-                        ) ?? [],
+                        ?.contents.map((item: any) => this.parseSimilarArtists(item)) ?? [],
             },
-            ArtistFull
+            ArtistFull,
         );
     }
 
@@ -76,7 +57,7 @@ export default class ArtistParser {
                 name: traverseString(title, "text"),
                 thumbnails: traverseList(item, "thumbnails"),
             },
-            ArtistDetailed
+            ArtistDetailed,
         );
     }
 
@@ -88,7 +69,7 @@ export default class ArtistParser {
                 name: traverseString(item, "runs", "text"),
                 thumbnails: traverseList(item, "thumbnails"),
             },
-            ArtistDetailed
+            ArtistDetailed,
         );
     }
 }

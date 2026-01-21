@@ -169,20 +169,12 @@ export const PlaylistFull = z
     .strict();
 
 export type SearchResult = z.infer<typeof SearchResult>;
-export const SearchResult = z.discriminatedUnion("type", [
-    SongDetailed,
-    VideoDetailed,
-    AlbumDetailed,
-    ArtistDetailed,
-    PlaylistDetailed,
-]);
+export const SearchResult = z.discriminatedUnion("type", [SongDetailed, VideoDetailed, AlbumDetailed, ArtistDetailed, PlaylistDetailed]);
 
 export type HomeSection = z.infer<typeof HomeSection>;
 export const HomeSection = z
     .object({
         title: z.string(),
-        contents: z.array(
-            z.union([AlbumDetailed, PlaylistDetailed, SongDetailed])
-        ),
+        contents: z.array(z.union([AlbumDetailed, PlaylistDetailed, SongDetailed])),
     })
     .strict();

@@ -14,8 +14,8 @@ export default <T>(data: T, type: ZodType<T>): T => {
                     error: result.error,
                 },
                 null,
-                2
-            )
+                2,
+            ),
         );
     }
 

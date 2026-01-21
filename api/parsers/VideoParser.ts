@@ -43,10 +43,7 @@ export default class VideoParser {
         };
     }
 
-    public static parseArtistTopVideo(
-        item: any,
-        artistBasic: ArtistBasic
-    ): VideoDetailed {
+    public static parseArtistTopVideo(item: any, artistBasic: ArtistBasic): VideoDetailed {
         return {
             type: "VIDEO",
             videoId: traverseString(item, "videoId"),
@@ -65,15 +62,8 @@ export default class VideoParser {
         const artist = flexColumns.find(isArtist) || flexColumns[1];
         const duration = fixedcolumns.find(isDuration);
 
-        const videoId1: string = traverseString(
-            item,
-            "playNavigationEndpoint",
-            "videoId"
-        );
-        const videoId2: string[] = traverseList(
-            item,
-            "thumbnails"
-        )[0].url.match(/https:\/\/i\.ytimg\.com\/vi\/(.+)\//);
+        const videoId1: string = traverseString(item, "playNavigationEndpoint", "videoId");
+        const videoId2: string[] = traverseList(item, "thumbnails")[0].url.match(/https:\/\/i\.ytimg\.com\/vi\/(.+)\//);
 
         if (videoId1 == "" && videoId2 == null) {
             return;
@@ -91,7 +81,7 @@ export default class VideoParser {
                 duration: Parser.parseDuration(duration?.text),
                 thumbnails: traverseList(item, "thumbnails"),
             },
-            VideoDetailed
+            VideoDetailed,
         );
     }
 }

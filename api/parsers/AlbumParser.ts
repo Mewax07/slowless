@@ -23,29 +23,13 @@ export default class AlbumParser {
             {
                 type: "ALBUM",
                 ...albumBasic,
-                playlistId: traverseString(
-                    data,
-                    "musicPlayButtonRenderer",
-                    "playlistId"
-                ),
+                playlistId: traverseString(data, "musicPlayButtonRenderer", "playlistId"),
                 artist: artistBasic,
-                year: AlbumParser.processYear(
-                    traverseList(data, "tabs", "subtitle", "text").at(-1)
-                ),
+                year: AlbumParser.processYear(traverseList(data, "tabs", "subtitle", "text").at(-1)),
                 thumbnails,
-                songs: traverseList(
-                    data,
-                    "musicResponsiveListItemRenderer"
-                ).map((item) =>
-                    SongParser.parseAlbumSong(
-                        item,
-                        artistBasic,
-                        albumBasic,
-                        thumbnails
-                    )
-                ),
+                songs: traverseList(data, "musicResponsiveListItemRenderer").map((item) => SongParser.parseAlbumSong(item, artistBasic, albumBasic, thumbnails)),
             },
-            AlbumFull
+            AlbumFull,
         );
     }
 
@@ -55,9 +39,7 @@ export default class AlbumParser {
         // No specific way to identify the title
         const title = columns[0];
         const artist = columns.find(isArtist) || columns[3];
-        const playlistId =
-            traverseString(item, "overlay", "playlistId") ||
-            traverseString(item, "thumbnailOverlay", "playlistId");
+        const playlistId = traverseString(item, "overlay", "playlistId") || traverseString(item, "thumbnailOverlay", "playlistId");
 
         return checkType(
             {
@@ -72,55 +54,37 @@ export default class AlbumParser {
                 name: traverseString(title, "text"),
                 thumbnails: traverseList(item, "thumbnails"),
             },
-            AlbumDetailed
+            AlbumDetailed,
         );
     }
 
-    public static parseArtistAlbum(
-        item: any,
-        artistBasic: ArtistBasic
-    ): AlbumDetailed {
+    public static parseArtistAlbum(item: any, artistBasic: ArtistBasic): AlbumDetailed {
         return checkType(
             {
                 type: "ALBUM",
                 albumId: traverseList(item, "browseId").at(-1),
-                playlistId: traverseString(
-                    item,
-                    "thumbnailOverlay",
-                    "playlistId"
-                ),
+                playlistId: traverseString(item, "thumbnailOverlay", "playlistId"),
                 name: traverseString(item, "title", "text"),
                 artist: artistBasic,
-                year: AlbumParser.processYear(
-                    traverseList(item, "subtitle", "text").at(-1)
-                ),
+                year: AlbumParser.processYear(traverseList(item, "subtitle", "text").at(-1)),
                 thumbnails: traverseList(item, "thumbnails"),
             },
-            AlbumDetailed
+            AlbumDetailed,
         );
     }
 
-    public static parseArtistTopAlbum(
-        item: any,
-        artistBasic: ArtistBasic
-    ): AlbumDetailed {
+    public static parseArtistTopAlbum(item: any, artistBasic: ArtistBasic): AlbumDetailed {
         return checkType(
             {
                 type: "ALBUM",
                 albumId: traverseList(item, "browseId").at(-1),
-                playlistId: traverseString(
-                    item,
-                    "musicPlayButtonRenderer",
-                    "playlistId"
-                ),
+                playlistId: traverseString(item, "musicPlayButtonRenderer", "playlistId"),
                 name: traverseString(item, "title", "text"),
                 artist: artistBasic,
-                year: AlbumParser.processYear(
-                    traverseList(item, "subtitle", "text").at(-1)
-                ),
+                year: AlbumParser.processYear(traverseList(item, "subtitle", "text").at(-1)),
                 thumbnails: traverseList(item, "thumbnails"),
             },
-            AlbumDetailed
+            AlbumDetailed,
         );
     }
 
@@ -131,11 +95,7 @@ export default class AlbumParser {
             {
                 type: "ALBUM",
                 albumId: traverseString(item, "title", "browseId"),
-                playlistId: traverseString(
-                    item,
-                    "thumbnailOverlay",
-                    "playlistId"
-                ),
+                playlistId: traverseString(item, "thumbnailOverlay", "playlistId"),
                 name: traverseString(item, "title", "text"),
                 artist: {
                     name: traverseString(artist, "text"),
@@ -144,7 +104,7 @@ export default class AlbumParser {
                 year: null,
                 thumbnails: traverseList(item, "thumbnails"),
             },
-            AlbumDetailed
+            AlbumDetailed,
         );
     }
 
